@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ประวัติศาสตร์แห่งวาเล ดอมบรา</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    <style>
+        /* --- Custom Styles for Gothic Victorian Theme --- */
+        body {
+            font-family: 'Crimson Text', serif;
+            background-color: #121212;
+            background-image: url('https://www.transparenttextures.com/patterns/dark-matter.png');
+            color: #c5c5c5;
+            overflow-x: hidden;
+        }
+
+        #blood-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .font-gothic {
+            font-family: 'UnifrakturMaguntia', cursive;
+        }
+
+        .main-container {
+            background-color: rgba(10, 10, 10, 0.8);
+            border: 1px solid #333;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #5a3d45, transparent);
+            margin: 2rem 0;
+        }
+        
+        .title-text {
+            text-shadow: 0 0 5px #ff0000, 0 0 10px #ff0000, 0 0 15px #c50000;
+        }
+        
+        .action-button {
+            background-color: #2a0a0a;
+            border: 1px solid #5a3d45;
+            color: #c5c5c5;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 3px #ff4d4d;
+        }
+        
+        .action-button:hover:not(:disabled) {
+            background-color: #4a1a1a;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* --- Music Player Styles --- */
+        #sound-control {
+            background-color: rgba(20, 0, 0, 0.8);
+            color: #c5c5c5;
+            border: 1px solid #5a3d45;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+            flex-shrink: 0;
+        }
+
+        #sound-control:hover {
+            background-color: rgba(50, 0, 0, 0.9);
+            transform: scale(1.1);
+        }
+        
+        #volume-slider::-webkit-slider-runnable-track { background: #4a1a1a; border-radius: 9999px; height: 4px; }
+        #volume-slider::-moz-range-track { background: #4a1a1a; border-radius: 9999px; height: 4px; }
+        #volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; margin-top: -6px; background: #c50000; cursor: pointer;
+            height: 16px; width: 16px; border-radius: 9999px; border: 1px solid #ff4d4d; box-shadow: 0 0 5px #ff0000;
+        }
+        #volume-slider::-moz-range-thumb {
+            background: #c50000; cursor: pointer; height: 16px; width: 16px;
+            border-radius: 9999px; border: 1px solid #ff4d4d; box-shadow: 0 0 5px #ff0000;
+        }
+        
+        .page { transition: opacity 0.5s ease-in-out; }
+
+    </style>
+</head>
+<body class="antialiased">
+
+    <canvas id="blood-canvas"></canvas>
+
+    <!-- Welcome Modal -->
+    <div id="welcome-modal" class="fixed inset-0 bg-black bg-opacity-90 flex justify-center items-center z-[2000] backdrop-blur-sm">
+        <div class="text-center p-8 border border-red-900 bg-black shadow-lg shadow-red-900/20 rounded-lg max-w-lg mx-4">
+            <h2 class="font-gothic text-4xl md:text-5xl text-red-700 title-text mb-4">Welcome to</h2>
+            <h1 class="font-gothic text-6xl md:text-7xl text-red-800 title-text mb-6">Valle d'Ombra</h1>
+            <button id="enter-button" class="action-button font-bold py-3 px-8 rounded-lg shadow-lg text-xl">
+                เข้าสู่หุบเขา
+            </button>
+        </div>
+    </div>
+
+    <!-- Audio Player -->
+    <audio id="background-music" loop>
+        <source src="https://files.catbox.moe/u7xodg.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+    
+    <!-- Sound Control Widget -->
+    <div id="sound-widget" class="fixed bottom-5 right-5 z-[1000] flex items-center group">
+        <div id="volume-container" class="bg-black/50 border border-red-900/50 rounded-full mr-2 p-2 backdrop-blur-sm transition-all duration-300 ease-in-out w-0 opacity-0 group-hover:w-32 group-hover:opacity-100 overflow-hidden">
+            <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.5" class="w-full h-1 appearance-none cursor-pointer bg-transparent">
+        </div>
+        <div id="sound-control">
+            <svg id="icon-muted" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-x"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+            <svg id="icon-unmuted" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2 hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </div>
+    </div>
+
+
+    <!-- Main Content Container -->
+    <div class="container mx-auto p-4 md:p-8 my-8 md:my-12 max-w-4xl">
+        <div class="main-container rounded-lg p-6 md:p-10">
+            <!-- หน้าหลัก (ประวัติศาสตร์) -->
+            <div id="home-page" class="page">
+                <header class="text-center mb-8">
+                    <h1 class="font-gothic text-5xl md:text-7xl text-red-800 title-text">Valle d'Ombra</h1>
+                    <p class="text-lg md:text-xl italic text-gray-400 mt-2">ประวัติศาสตร์แห่งหุบเขาที่ถูกลืม</p>
+                </header>
+                <div class="divider"></div>
+                <main id="lore-content" class="text-base md:text-lg leading-relaxed space-y-6">
+                    <p><span class="font-bold text-red-400 text-2xl align-middle mr-2">ย</span>้อนกลับไปหลายศตวรรษก่อน วาเล ดอมบรา หรือ "หุบเขาแห่งเงา" ดินแดนแห่งนี้เคยเป็นที่ลี้ภัยของผู้คนกลุ่มหนึ่งที่หนีจากสงครามและความโหดร้ายของโลกภายนอก พวกเขาค้นพบหุบเขาที่อุดมสมบูรณ์แห่งนี้ ซึ่งถูกโอบล้อมด้วยเทือกเขาสูงตระหง่านจนแทบไม่มีใครเข้ามาถึงได้ พวกเขาจึงตั้งรกราก สร้างหมู่บ้านเล็กๆ และใช้ชีวิตอยู่อย่างสงบสุข</p>
+                    <p>แต่ความสงบสุขนั้นอยู่ได้ไม่นาน ภัยคุกคามไม่ได้มาจากโลกภายนอก แต่มาจากป่าลึกและถ้ำมืดในเทือกเขาเอง สัตว์ร้ายโบราณและสิ่งมีชีวิตลี้ลับเริ่มออกอาละวาดในช่วงกลางคืน สร้างความหวาดกลัวให้แก่ชาวบ้านผู้ที่อาศัยอยู่บริเวณนั้น ในตอนนั้นเองที่ตระกูลขุนนางเก่าแก่ตระกูลหนึ่ง ซึ่งเป็นผู้นำของผู้ลี้ภัยได้เสนอตัวเป็นผู้พิทักษ์ พวกเขาคือบรรพบุรุษของ ลอร์ดแคสเซียน ในยุคแรก ตระกูลนี้เป็นที่เคารพรัก พวกเขาคืออัศวินผู้กล้าหาญที่คอยปกป้องหมู่บ้าน แต่เมื่อเวลาผ่านไป ภัยคุกคามเริ่มร้ายกาจขึ้นเรื่อยๆ จนผู้นำตระกูลในยุคนั้นได้ตัดสินใจทำ <span class="font-bold text-red-400">"พันธสัญญาต้องห้าม"</span> กับพลังมืดที่สถิตอยู่ในหุบเขา เพื่อแลกกับความเป็นอมตะและพละกำลังเหนือมนุษย์สำหรับปกป้องผู้คน พวกเขากลายเป็นแวมไพร์กลุ่มแรก</p>
+                    <p>ในช่วงแรก ชาวบ้านไม่รู้ถึงความเปลี่ยนแปลงนี้ พวกเขารู้แค่ว่าตระกูลผู้พิทักษ์แข็งแกร่งขึ้นอย่างน่าอัศจรรย์และสามารถขับไล่สัตว์ร้ายออกไปได้หมดสิ้น แต่เมื่อเวลาผ่านไปหลายชั่วอายุคน ความจริงอันน่าหวาดกลัวก็เริ่มปรากฏ ผู้คนเริ่มสังเกตว่าเหล่าขุนนางในคฤหาสน์บนเนินเขาไม่เคยแก่ชราลงเลย พวกเขาเริ่มออกล่าในยามค่ำคืน และมีชาวบ้านบางคนที่หายตัวไปอย่างลึกลับ</p>
+                    <p>ความเคารพรักจึงค่อยๆ แปรเปลี่ยนเป็นความหวาดกลัว คฤหาสน์ที่เคยเป็นสัญลักษณ์แห่งความปลอดภัย กลายเป็นสัญลักษณ์ของความน่าสะพรึงกลัว ชาวบ้านเริ่มใช้ชีวิตอยู่ภายใต้เงาของผู้ปกครองที่เป็นอมตะ พวกเขากลายเป็นเหมือนปศุสัตว์ในฟาร์มที่ถูกเลี้ยงดูและปกป้องจากหมาป่า... แต่ก็เพื่อรอวันที่จะถูกเจ้าของฟาร์มเชือดกินเสียเอง</p>
+                    <p>ทุกวันนี้ ชาวบ้านวาเล ดอมบรา จึงเป็นคนที่ปิดกั้นตัวเองและหวาดระแวงคนนอกอย่างมาก พวกเขาเติบโตมากับเรื่องเล่าของปีศาจและคำสาป ทำให้พวกเขามีความเชื่อเรื่องไสยศาสตร์อย่างฝังใจ และความกลัวที่ถูกกดทับมานานหลายรุ่นนี้เอง ที่ทำให้พวกเขาสามารถแปรเปลี่ยนเป็นฝูงชนที่บ้าคลั่งได้อย่างรวดเร็วเมื่อต้องเผชิญกับสิ่งผิดปกติ... เหมือนกับในคืนที่พวกเขาไล่ล่าวิเวียนและแม่ของเธอนั่นเอง</p>
+                    
+                    <div class="mt-8 p-4 border-l-2 border-red-800 bg-black/20 italic text-gray-400">
+                        <p class="mb-2">ทว่า... ยังมีเรื่องเล่าที่ถูกกระซิบต่อกันในหมู่ชาวบ้านยามค่ำคืน...</p>
+                        <p>"ผู้ใดที่คิดจะหนีออกจากหุบเขาแห่งนี้ จะต้องพบกับชะตากรรมอันเป็นนิรันดร์... เสียงหอนโหยหวนของฝูงหมาป่าจะดังไล่หลังราวกับเงา, ม่านหมอกสีเทาจะเข้าโอบล้อมอย่างฉับพลันจนหลงลืมทิศทาง และหากเงยหน้ามองขึ้นไปบนกิ่งไม้แห้ง... จะพบดวงตาสีนิลของฝูงอีกาที่จับจ้องอยู่ ราวกับผู้คุมวิญญาณที่ไม่อนุญาตให้ใครหนีพ้นจากคำสาปของ วาเล ดอมบรา ไปได้"</p>
+                    </div>
+                </main>
+                <div class="divider"></div>
+                <div class="text-center">
+                    <button id="go-to-characters-btn" class="action-button font-bold py-3 px-6 rounded-lg shadow-lg">ดูประวัติตัวละคร</button>
+                </div>
+                <div class="divider mt-8"></div>
+                <footer class="text-center text-sm text-gray-500 italic"><p>"เงาที่ทอดทอดยาวที่สุด... มาจากแสงสว่างที่ริบหรี่ที่สุด"</p></footer>
+            </div>
+            <!-- หน้าประวัติตัวละคร (ซ่อนไว้ตอนแรก) -->
+            <div id="characters-page" class="page hidden">
+                <header class="text-center mb-8"><h1 class="font-gothic text-5xl md:text-7xl text-red-800 title-text">Dramatis Personae</h1></header>
+                <div class="divider"></div>
+                <main class="text-base md:text-lg leading-relaxed space-y-6">
+                    <div class="space-y-6">
+                        <div class="flex flex-col md:flex-row gap-6 md:gap-8 items-start">
+                            <div class="w-full md:w-1/3 flex-shrink-0"><img src="https://i.postimg.cc/fTr5rcN2/03aa191ec0a877ea8485239842a9c9aa.png" alt="Vivienne D'Angelo" class="rounded-lg shadow-lg border-2 border-gray-700 w-full object-cover"></div>
+                            <div class="w-full md:w-2/3">
+                                <h2 class="font-gothic text-5xl text-red-500 title-text mb-2">Vivienne D'Angelo</h2>
+                                <p class="text-lg italic text-gray-400 mb-4">The Crimson Hunter</p>
+                                <ul class="space-y-2 text-lg">
+                                    <li><strong class="font-bold text-red-400">อายุ:</strong> 27 ปี</li>
+                                    <li><strong class="font-bold text-red-400">ส่วนสูง/น้ำหนัก:</strong> 171 ซม. / 56 กก.</li>
+                                    <li><strong class="font-bold text-red-400">คลาส:</strong> Rouge Highway Rider</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="w-full h-px bg-gradient-to-r from-transparent via-red-900 to-transparent my-4"></div>
+                        <div>
+                            <h3 class="font-gothic text-3xl text-red-500 mb-4">ประวัติ</h3>
+                            <div class="space-y-4 text-gray-300 leading-loose">
+                                <p><span class="font-bold text-red-400 text-2xl align-middle mr-1">ณ</span> วาเล ดอมบรา หุบเขาแห่งเงา ที่ซึ่งแสงตะวันดูจะสาดส่องลงมาอย่างลังเล และเรื่องเล่าขานเกี่ยวกับภูตผีปีศาจยังคงถูกกระซิบเล่าขานในยามค่ำคืน ในกระท่อมเล็กๆ ท้ายหมู่บ้าน เด็กหญิงนามว่า วิเวียน เติบโตขึ้นภายใต้การดูแลของ เอเลโอโนรา แม่ของเธอผู้เป็นหมอยาสมุนไพร วิเวียนแตกต่างจากเด็กคนอื่น เธอมีดวงตาสีสีเขียวอ่อนที่สุกสว่างเกินไป มีพละกำลังมากกว่าเด็กชายที่โตที่สุดในหมู่บ้าน และรอยขีดข่วนบนผิวของเธอก็หายไปในชั่วข้ามคืน ความแตกต่างเหล่านี้ทำให้เธอเป็นเป้าของการรังแกและเสียงซุบซิบนินทา "ลูกไม่มีพ่อ" พวกเขาเรียกเธอ "ลูกของปีศาจ" บางคนกระซิบ เอเลโอโนราจะกอดลูกสาวไว้แน่นทุกครั้งที่เธอกลับบ้านพร้อมน้ำตา เธอมักจะเลี่ยงคำถามที่ว่าพ่อของเธอคือใครเสมอ ทำได้เพียงบอกว่าเขาเป็น "ขุนนางผู้ยิ่งใหญ่" ที่อาศัยอยู่ในคฤหาสน์บนเนินเขา คฤหาสน์มืดทะมึนที่ชาวบ้านทุกคนต่างหวาดกลัวและไม่มีใครกล้าเข้าใกล้ วิเวียนไม่เคยเข้าใจความเศร้าในแววตาของแม่ ไม่เข้าใจว่าทำไมแม่ถึงสะดุ้งทุกครั้งที่เห็นค้างคาวบินผ่านในยามพลบค่ำ และไม่เข้าใจ "ความหิว" ประหลาดที่เกิดขึ้นในตัวเธอเป็นบางครั้ง ความหิวที่อาหารมื้อค่ำไม่อาจดับได้</p>
+                                <p>จุดเปลี่ยนของชีวิตมาถึงในคืนเทศกาลเก็บเกี่ยว เมื่อวิเวียนอายุได้สิบหกปี แสงไฟจากกองเพลิงและโคมไฟสว่างไสวไปทั่วลานหมู่บ้าน เสียงดนตรีและการเฉลิมฉลองดังอึกทึก แต่สำหรับวิเวียน มันคือค่ำคืนแห่งฝันร้าย การทะเลาะวิวาทกับกลุ่มวัยรุ่นที่ดูถูกเธอและแม่ลุกลามใหญ่โต วิเวียนถูกผลักจนล้มลง หัวเข่าของเธอกระแทกกับหินจนเลือดไหลซิบ ทันทีที่กลิ่นคาวเลือดลอยแตะจมูก บางสิ่งในตัวเธอก็ขาดผึง โลกทั้งใบกลายเป็นสีแดงฉาน สัญชาตญาณดิบที่หลับใหลมานานตื่นขึ้นอย่างเต็มตัว เธอจำไม่ได้แน่ชัดว่าเกิดอะไรขึ้น รู้ตัวอีกที วัยรุ่นคนนั้นก็นอนแน่นิ่งอยู่บนพื้น แขนของเขาบิดผิดรูป และเสียงกรีดร้องด้วยความหวาดกลัวก็ดังขึ้นรอบตัวเธอ "ปีศาจ! เธอเป็นปีศาจ!"</p>
+                                <p>คำพูดนั้นราวกับเป็นเชื้อไฟ ชาวบ้านที่เคยแค่ซุบซิบ บัดนี้แปรเปลี่ยนเป็นฝูงชนที่บ้าคลั่ง พวกเขาคว้าคราด พลั่ว และคบเพลิง ไล่ล่าสองแม่ลูกราวกับสัตว์ป่า เอเลโอโนราคว้ามือวิเวียนและพาวิ่งหนีสุดชีวิต แต่พวกเขาก็ถูกต้อนจนมุมที่ชายป่า ในวินาทีแห่งความสิ้นหวังนั้นเอง ร่างสูงสง่าในชุดขุนนางก็ปรากฏกายขึ้นราวกับภาพฝัน เขาก้าวออกมาจากเงามืด ลอร์ดแคสเซียน เจ้าแห่งคฤหาสน์บนเนินเขา ชายผู้เป็นพ่อของเธอ ก่อนที่เขาจะเผยร่างที่แท้จริง เขี้ยวแหลมคมงอกยาว ดวงตาสีอำพันของเขาทอประกายสีเลือด เขาเคลื่อนไหวรวดเร็วจนมองไม่ทัน เสียงกรีดร้องด้วยความเจ็บปวดดังขึ้นพร้อมกับร่างของชาวบ้านที่ล้มลง เอเลโอโนรามองภาพนั้นด้วยความสยดสยอง</p>
+                                <p>"หนีไป วิเวียน!" เอเลโอโนราตะโกนสุดเสียง ก่อนจะหันกลับไปขวางทางลอร์ดแคสเซียนไว้</p>
+                                <p>ภาพสุดท้ายที่วิเวียนเห็น คือแววตาของชายที่เธอไม่คุ้นเคย ที่ไร้ซึ่งแววตา กำลังอุ้มร่างไร้วิญญาณของแม่เธอขึ้นมาก่อนจะหายไปในร่างเงา เธอวิ่งไปยังคอกม้าของหมู่บ้านด้วยหัวใจที่แหลกสลาย กระโดดขึ้นหลังม้าหนุ่มสีดำที่แข็งแรงที่สุด น็อกทิส และควบทะยานหนีเข้าไปในความมืดมิด ทิ้งเสียงหัวเราะอันเย็นเยียบและทุกสิ่งทุกอย่างไว้เบื้องหลัง</p>
+                                <p>วิเวียนใช้ชีวิตอย่างไร้จุดหมายเป็นเวลาหลายปี เธอร่อนเร่ไปตามป่าเขา เรียนรู้ที่จะเอาชีวิตรอด แต่สิ่งที่ทรมานเธอที่สุดไม่ใช่ความหนาวหรือความหิวโหยจากอาหาร หากแต่เป็น "ความกระหาย" ที่คอยกัดกินเธอจากภายใน เธอเกลียดชังมัน เกลียดชังสายเลือดที่ทำให้แม่ต้องตาย คืนหนึ่งขณะซ่อนตัวอยู่ในถ้ำ เธอถูกหมาป่าขนาดใหญ่จู่โจม การต่อสู้เป็นไปอย่างทุลักทุเล แต่ด้วยพละกำลังเหนือมนุษย์ เธอก็สามารถสังหารมันได้ เลือดอุ่นๆ ของมันเปรอะเปื้อนใบหน้าของเธอ และโดยไม่รู้ตัว เธอก็ได้ลิ้มรสมัน มันเป็นรสชาติที่น่ารังเกียจ แต่ในขณะเดียวกันก็ช่วยดับความกระหายที่แผดเผาเธอมานานหลายปี ในวินาทีนั้นเองที่วิเวียนค้นพบความจริงอันน่าเจ็บปวด เธอไม่จำเป็นต้องทำร้ายมนุษย์เพื่อมีชีวิตรอด เธอสามารถล่า เหล่าผู้ล่าด้วยกันได้ จุดเริ่มต้นของการเป็นนักล่าอสูรจึงได้ถือกำเนิดขึ้น เธอเริ่มรับงานจากหมู่บ้านเล็กๆ ที่ถูกคุกคามโดยสัตว์ร้ายและสิ่งมีชีวิตจากเงามืด เธอใช้ "คำสาป" ของตัวเองให้เป็นประโยชน์ ความแข็งแกร่ง ความเร็ว และประสาทสัมผัสที่เฉียบคม ทำให้เธอกลายเป็นนักล่าที่น่าเกรงขาม</p>
+                                <p>หลายปีผ่านไป เด็กสาวผู้หวาดกลัวได้ตายจากไปแล้ว เหลือเพียงนักล่าหญิงผู้เงียบขรึมและเยือกเย็น บนหลังม้าสีดำสนิทราวกับรัตติกาล วิเวียนนั่งนิ่งสงบราวกับรูปสลัก ดวงตาสีเขียวอ่อนสว่างของเธอกวาดมองไปในม่านหมอกอย่างระแวดระวัง หลังจากการต่อสู้อันดุเดือดจบลงด้วยชัยชนะในภารกิจของเธอ วิเวียนตั้งแคมป์ลึกเข้าไปในป่า ขณะที่น็อกทิสเคี้ยวหญ้าอยู่เงียบๆ เธอก็หยิบแผนที่เก่าๆ แผ่นหนึ่งออกมา มันคือแผนที่ของแคว้น วาเล ดอมบรา บ้านเกิดที่เธอสาบานว่าจะไม่กลับไปจนกว่าจะถึงเวลา นิ้วของเธอไล้ไปตามวงกลมสีแดงที่ล้อมรอบคฤหาสน์ของ ลอร์ดแคสเซียน</p>
+                                <p>ทุกครั้งที่เธอกำจัดอสูรหนึ่งตัว มันคือการฝึกฝน เธอใช้พลังนี้เพื่อปกป้อง เพื่อนำแม่ของเธอกลับมา</p>
+                                <p>วิเวียนพับแผนที่เก็บ ดึงผ้าคลุมขึ้นมาห่มกาย ดวงตาของเธอมองเหม่อเข้าไปในเปลวไฟที่กำลังเต้นระริก ในความมืดมิดของผืนป่า เธออยู่ตัวคนเดียวมาโดยตลอด เป็นนักล่าที่ถูกล่าไปพร้อมๆ กัน ขี่ม้าท่องไปบนเส้นทางที่ไม่มีวันสิ้นสุด เพื่อต่อสู้กับอสูรร้ายภายนอก และปีศาจที่หลับใหลอยู่ภายในใจของเธอเอง รอคอยวันที่จะได้กลับไปสะสางบัญชีแค้นครั้งสุดท้าย</p>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+                <div class="divider"></div>
+                <div class="text-center"><button id="back-to-home-btn" class="action-button font-bold py-3 px-6 rounded-lg shadow-lg">ย้อนกลับ</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Element References ---
+        const audioPlayer = document.getElementById('background-music');
+        const soundControlButton = document.getElementById('sound-control');
+        const volumeSlider = document.getElementById('volume-slider');
+        const iconMuted = document.getElementById('icon-muted');
+        const iconUnmuted = document.getElementById('icon-unmuted');
+        const welcomeModal = document.getElementById('welcome-modal');
+        const enterButton = document.getElementById('enter-button');
+        const homePage = document.getElementById('home-page');
+        const charactersPage = document.getElementById('characters-page');
+        const goToCharactersBtn = document.getElementById('go-to-characters-btn');
+        const backToHomeBtn = document.getElementById('back-to-home-btn');
+
+        // --- Sound & Welcome Logic ---
+        audioPlayer.volume = 0.5;
+        volumeSlider.value = audioPlayer.volume;
+
+        function updateSoundIcon() {
+            if (audioPlayer.muted || audioPlayer.volume === 0) {
+                iconMuted.classList.remove('hidden');
+                iconUnmuted.classList.add('hidden');
+            } else {
+                iconMuted.classList.add('hidden');
+                iconUnmuted.classList.remove('hidden');
+            }
+        }
+
+        function enterSite() {
+            welcomeModal.style.opacity = '0';
+            setTimeout(() => { welcomeModal.style.display = 'none'; }, 500);
+            if (audioPlayer.paused) {
+                audioPlayer.play().then(updateSoundIcon).catch(e => console.error("Could not play audio after click.", e));
+            }
+        }
+        
+        window.addEventListener('load', () => {
+            const playPromise = audioPlayer.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    console.log("Music autoplayed successfully.");
+                    updateSoundIcon();
+                }).catch(error => {
+                    console.log("Autoplay prevented. Waiting for user interaction.");
+                });
+            }
+        });
+
+        enterButton.addEventListener('click', enterSite);
+        soundControlButton.addEventListener('click', () => {
+            audioPlayer.muted = !audioPlayer.muted;
+            if (!audioPlayer.muted && audioPlayer.volume === 0) {
+                audioPlayer.volume = 0.2;
+                volumeSlider.value = 0.2;
+            }
+            updateSoundIcon();
+        });
+        
+        volumeSlider.addEventListener('input', () => {
+            const newVolume = parseFloat(volumeSlider.value);
+            audioPlayer.volume = newVolume;
+            audioPlayer.muted = newVolume === 0;
+            updateSoundIcon();
+        });
+        
+        updateSoundIcon();
+
+        // --- Page Navigation Logic ---
+        function showPage(pageToShow) {
+            homePage.classList.add('hidden');
+            charactersPage.classList.add('hidden');
+            pageToShow.classList.remove('hidden');
+        }
+
+        goToCharactersBtn.addEventListener('click', () => { showPage(charactersPage); });
+        backToHomeBtn.addEventListener('click', () => { showPage(homePage); });
+        
+        // --- Blood Drip Background Effect ---
+        const canvas = document.getElementById('blood-canvas');
+        const ctx = canvas.getContext('2d');
+        let drops = [];
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        function createDrop() {
+            return {
+                x: Math.random() * canvas.width, y: -50,
+                length: Math.random() * 20 + 10, speed: Math.random() * 5 + 2,
+                opacity: Math.random() * 0.5 + 0.3,
+            };
+        }
+        function setup() {
+            resizeCanvas();
+            const dropCount = Math.floor(canvas.width / 25);
+            for (let i = 0; i < dropCount; i++) { drops.push(createDrop()); }
+        }
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#8A0707';
+            for (let i = 0; i < drops.length; i++) {
+                const drop = drops[i];
+                ctx.globalAlpha = drop.opacity;
+                ctx.fillRect(drop.x, drop.y, 2, drop.length);
+                drop.y += drop.speed;
+                if (drop.y > canvas.height) {
+                    drops[i] = createDrop();
+                    drops[i].y = -50;
+                }
+            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(draw);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        setup();
+        draw();
+    </script>
+</body>
+</html>
